@@ -1,0 +1,139 @@
+# NPlasmid-seq output contract
+#
+# This file is the machine-readable answer to "did the pipeline produce
+# everything it is supposed to produce?".  `nplasmid release-check <rundir>`
+# walks it and exits non-zero if any required artefact is missing or empty.
+#
+# Adding a figure to the paper means adding a line here.  An artefact that is
+# not declared here is not part of the release, and an artefact that is
+# declared here cannot be skipped silently.
+#
+# required: true   the run is not a release without it
+# required: false  absence is reported but does not block
+# min_count        how many files must match (use >1 for per-sample families)
+# min_bytes        guards against a file that exists but is empty
+
+families:
+
+  provenance:
+    - name: run_manifest
+      pattern: "**/run_manifest.json"
+      required: true
+      min_bytes: 200
+      produced_by: "every nplasmid subcommand"
+      description: >
+        Code hash, input hashes, tool versions, command line, timings and
+        output hashes for each stage.
+
+  demultiplexing:
+    - name: demux_summary
+      pattern: "demux/demux_summary.tsv"
+      required: true
+      produced_by: "nplasmid demux"
+      description: >
+        Total and the five mutually exclusive categories, with the closure
+        identity Total = confident + single_end + conflict + no_match + qfail.
+    - name: per_sample_counts
+      pattern: "demux/per_sample_counts.tsv"
+      required: true
+      produced_by: "nplasmid demux"
+      description: Reads actually written per sample, not reads assigned.
+    - name: per_sample_fastq
+      pattern: "demux/per_sample/*.fastq*"
+      required: true
+      min_count: 1
+      min_bytes: 0
+      produced_by: "nplasmid demux"
+      description: >
+        One file per manifest sample, including samples with zero reads; an
+        empty file is evidence the sample was processed.
+    - name: read_assignments
+      pattern: "demux/read_assignments.tsv"
+      required: true
+      produced_by: "nplasmid demux"
+      description: Per-read address, orientation and probe-hit counts.
+    - name: length_distribution
+      pattern: "figures/length_distribution*.png"
+      required: false
+      produced_by: "nplasmid figures"
+      description: Replaces the legacy per-sample `seqkit watch` PDF.
+
+  classification:
+    - name: call_summary
+      pattern: "**/call_summary.tsv"
+      required: true
+      min_count: 1
+      produced_by: "nplasmid classify"
+      description: >
+        Per-sample class counts with the closure identity
+        Input = too_short + sum(classes) + ambiguous_multi + ambiguous_none.
+    - name: read_evidence
+      pattern: "**/read_evidence.tsv*"
+      required: true
+      min_count: 1
+      produced_by: "nplasmid classify"
+      description: >
+        Per-read alignment evidence for every class, including the classes
+        whose qualifying evidence the legacy rank-then-filter order masked.
+
+  figures:
+    - name: fig1e_read_assignment
+      pattern: "figures/Fig1E_read_assignment.pdf"
+      required: true
+      produced_by: "nplasmid.figures.panels.read_assignment"
+      description: Composition of the multiplexed run.
+    - name: fig1e_source_data
+      pattern: "figures/Fig1E_read_assignment_source_data.tsv"
+      required: true
+      produced_by: "nplasmid.figures.panels.read_assignment"
+    - name: fig2b_detection
+      pattern: "figures/Fig2B_detection.pdf"
+      required: true
+      produced_by: "nplasmid.figures.panels.detection"
+      description: Contaminant reads per sample against the detection threshold.
+    - name: fig2b_source_data
+      pattern: "figures/Fig2B_detection_source_data.tsv"
+      required: true
+    - name: fig2c_observed_vs_input
+      pattern: "figures/Fig2C_observed_vs_input.pdf"
+      required: true
+      produced_by: "nplasmid.figures.panels.observed_vs_input"
+    - name: fig2c_source_data
+      pattern: "figures/Fig2C_observed_vs_input_source_data.tsv"
+      required: true
+    - name: length_control
+      pattern: "figures/Fig2G_length_control.pdf"
+      required: false
+      produced_by: "nplasmid.figures.panels.length_control"
+      description: Full-length against equal-length paired comparison.
+    - name: vector_copies
+      pattern: "figures/*.pdf"
+      required: true
+      min_count: 3
+      description: >
+        Every panel is written as both PDF and PNG; the journal takes the
+        vector copy and the HTML report takes the raster copy.
+
+  contamination:
+    - name: composition_panels
+      pattern: "contamination/*_contamination_composition.png"
+      required: false
+      min_count: 1
+      produced_by: "nplasmid.figures.panels.contamination_composition"
+      description: >
+        One percentage per wedge, and 'no cluster above threshold' drawn
+        distinctly from 'no contamination'.
+    - name: composition_source_data
+      pattern: "contamination/*_contamination_composition_source_data.tsv"
+      required: false
+      min_count: 1
+
+  report:
+    - name: html_report
+      pattern: "report/*.html"
+      required: true
+      min_bytes: 2000
+      produced_by: "nplasmid.report"
+      description: >
+        Self-contained; every image embedded; missing outputs rendered as
+        'not generated' and never as an empty panel.

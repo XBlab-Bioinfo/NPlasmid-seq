@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the paper and the archived software release."
+title: "NPlasmid-seq: barcode-free pooled plasmid quality control from long reads"
+abstract: >-
+  Cas9-RNP linearisation at programmed backbone coordinates creates paired
+  terminal sequence signatures that serve as barcode-free sample addresses for
+  pooled long-read plasmid quality control.
+type: software
+version: 2.0.0
+date-released: "2026-10-28"
+license: MIT
+repository-code: "https://github.com/XBlab-Bioinfo/NPlasmid-seq"
+authors:
+  - name: "XBlab-Bioinfo, Institute of Hematology and Blood Diseases Hospital, CAMS & PUMC"
+keywords:
+  - nanopore
+  - plasmid
+  - quality control
+  - demultiplexing
+  - long-read sequencing
+# TODO before submission: mint a Zenodo DOI for the v2.0.0 release and add it
+# here as `doi:`, then cite that DOI (not a branch) in the Code Availability
+# statement.  A branch name is not a citable artefact.
