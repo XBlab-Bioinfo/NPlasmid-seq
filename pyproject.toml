@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nplasmid-seq"
+version = "2.0.0"
+description = "Barcode-free pooled plasmid quality control from long reads"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "XBlab-Bioinfo" }]
+keywords = ["nanopore", "plasmid", "quality-control", "demultiplexing", "long-read"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+# Core: everything `nplasmid demux`, `classify` and `release-check` need.
+# Deliberately small, and deliberately NOT pinned to exact versions, which is
+# what made the previous dependency list uninstallable: `pandas==2.1.1` with
+# `numpy==2.1.3` cannot be satisfied (pandas gained NumPy 2 support in 2.2.2),
+# and `pip install -r requirements.txt` failed outright on `samtools=1.10`,
+# which is a conda package written with conda syntax in a pip file.
+dependencies = [
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+# Needed for `nplasmid figures` and the HTML report.
+plot = [
+  "matplotlib>=3.7,<4",
+]
+# Needed only to read the legacy Word/Excel plasmid metadata.
+metadata = [
+  "python-docx>=1.1,<2",
+  "openpyxl>=3.1,<4",
+  "pandas>=2.2,<4",
+]
+dev = [
+  "pytest>=7.4",
+  "ruff>=0.5",
+]
+all = [
+  "nplasmid-seq[plot,metadata,dev]",
+]
+
+[project.scripts]
+nplasmid = "nplasmid.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/XBlab-Bioinfo/NPlasmid-seq"
+Issues = "https://github.com/XBlab-Bioinfo/NPlasmid-seq/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nplasmid = ["py.typed", "data/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
