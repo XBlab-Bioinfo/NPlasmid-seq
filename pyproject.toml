@@ -58,7 +58,7 @@ Issues = "https://github.com/XBlab-Bioinfo/NPlasmid-seq/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-nplasmid = ["py.typed"]
+nplasmid = ["py.typed", "data/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
